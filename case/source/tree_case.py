@@ -77,13 +77,20 @@ def tier(name, spec, rows=32):
         faces += [(idx(0,k,i), idx(0,k,i+1), idx(1,k,i+1), idx(1,k,i)) for i in range(N)]
     return mesh(name, verts, faces)
 
-# ---- servo cap: rests on the top tier's mouth, holds the SG90 by its ears ----
+# ---- servo cap: pushes into the top tier's mouth; the SG90 pushes into it ----
 def servo_cap():
     c = disc(22.6, 0, 1.6)                                     # flange on the rim
-    ring = disc(19.5, 1.5, 4.0); cut(ring, disc(18.5, 1, 5))   # thin plug that centres it
+    ring = disc(19.7, 1.5, 4.6); cut(ring, disc(18.7, 1, 6))   # plug into the top tier
     add(c, ring)
-    cut(c, box(-6.4, -6.4, -1, 17.0, 6.4, 3))                  # SG90 body 22.8 x 12.2, shaft at the centre
-    return cut(c, box(-8.0, -2.8, -1, 18.6, 2.8, 3))           # room for the lead as the body goes through
+    for a in (45, 135, 225, 315):                              # grip bumps: 0.1 mm tight in the mouth
+        add(c, disc(0.6, 1.5, 4.0, 19.4*math.cos(math.radians(a)), 19.4*math.sin(math.radians(a)), 24))
+    add(c, box(-7.4, -7.4, 1.5, 18.0, 7.4, 6.0))              # collar that holds the body
+    cut(c, box(-6.4, -6.4, -1, 17.0, 6.4, 8))                  # SG90 body 22.8 x 12.2, shaft at the centre
+    cut(c, box(-7.6, -2.8, -1, 18.2, 2.8, 8))                  # room for the lead as the body goes through
+    for x in (-2.0, 12.0):                                     # crush ribs: 12.1 across, the servo pushes in
+        for y in (-6.55, 6.55):
+            add(c, disc(0.5, 0, 6.0, x, y, 24))
+    return c
 
 # ---- star and its foot (a bar that takes the SG90's two-arm horn underneath) ----
 STAR_R, STAR_T = 20, 2.6
@@ -97,13 +104,17 @@ def star():
 
 def star_foot():
     f = box(-19, -4.8, 0, 19, 4.8, 6)
-    cut(f, box(-4.15, -1.45, 3.0, 4.15, 1.45, 8))                                  # tab slot, top
-    return cut(f, disc(3.9, -1, 2.3), box(-17.5, -2.9, -1, 17.5, 2.9, 2.3))        # horn pocket, bed side
+    cut(f, box(-4.06, -1.34, 3.0, 4.06, 1.34, 8))                                  # tab slot, a push fit
+    cut(f, disc(3.9, -1, 2.3), box(-17.5, -2.9, -1, 17.5, 2.9, 2.3))               # horn pocket, bed side
+    for a in (90, 215, 325):                                                       # grip the horn's 7 mm hub
+        add(f, disc(0.5, 0, 2.3, 3.93*math.cos(math.radians(a)), 3.93*math.sin(math.radians(a)), 24))
+    return f
 
 # ---- base: a small gift box. Screen on the front, button right, sound slots right, USB out the back left.
 # Inside, no screws: ESP32 stands on its long edge against the left wall (pins pointing in), OLED slides
 # into the front rails, button drops into the floor groove on the right, buzzer lies on the floor.
 WI, DI, H, T, FLOOR = 82.0, 80.0, 34.0, 0.9, 0.84
+LID_T = 1.12                                               # the lid sits flush inside the top of the walls
 W, D = WI + 2*T, DI + 2*T
 OLED_LEDGE = 2.5                                           # bottom edge of the OLED board
 def base():
@@ -122,25 +133,54 @@ def base():
     hole.data.transform(Matrix.Translation((right + T/2, by, bz)))
     cut(b, hole)
     add(b, box(right-4.0, y0, FLOOR-0.1, right+0.1, y0+18.8, FLOOR+1.8))
-    add(b, box(right-7.1, y0+9, FLOOR-0.1, right-5.9, y0+18.8, FLOOR+5.0))
+    add(b, box(right-6.85, y0+9, FLOOR-0.1, right-5.65, y0+18.8, FLOOR+5.0))
     for i in range(3):                                     # buzzer sound slots
         cut(b, box(WI/2-1, -22+i*7, 9, W/2+1, -19+i*7, 26))
+    z1 = H - LID_T
+    for sx in (-1, 1):
+        for sy in (-1, 1):                                 # corner ledges with 45 degree undersides, no supports
+            x, y = sx*WI/2, sy*DI/2
+            pts = [(x + sx*0.1, y + sy*0.1), (x - sx*5, y + sy*0.1), (x + sx*0.1, y - sy*5)]
+            v = [(px_, py_, z1) for px_, py_ in pts] + [(x + sx*0.1, y + sy*0.1, z1 - 5)]
+            add(b, mesh("ledge", v, [(0, 1, 2), (0, 3, 1), (1, 3, 2), (2, 3, 0)])) if not (sx < 0 and sy > 0) else None
+    for sx in (-1, 1):
+        for y in (-18, 8):                                 # grip bumps on the side walls
+            add(b, disc(0.6, z1, H - 0.2, sx*(WI/2 + 0.35), y, 24))
+    for s in (-1, 1):                                      # bumps press the screen flat to the window
+        add(b, disc(0.6, FLOOR, zc+10, s*13.4, front+3.6, 24))
+    wall = -WI/2                                           # ESP32 board: its two ends push into short grooves
+    for y0_, y1_ in ((DI/2-1.5, DI/2), (DI/2-53.0, DI/2-50.0)):   # open ended, so board length doesn't matter
+        add(b, box(wall-0.1, y0_, FLOOR-0.1, wall+3.35, y1_, FLOOR+4.5))
+        add(b, box(wall+5.0, y0_, FLOOR-0.1, wall+6.2, y1_, FLOOR+4.5))
+        add(b, box(wall-0.1, y0_, FLOOR-0.1, wall+6.2, y1_, FLOOR+0.1))
+    for x0_, x1_ in ((0.8, 1.95), (17.1, 18.25)):          # buzzer board (15 x 18.5) pushes down between these
+        for y0_, y1_ in ((10.6, 15.0), (25.0, 29.4)):
+            add(b, box(x0_, y0_, FLOOR-0.1, x1_, y1_, FLOOR+3.5))
+    for x in (-24, 24):                                    # the ribbons' pegs
+        for z in (7, 27):
+            h = disc(1.0, -2, 2, 0, 0, 24); h.data.transform(Matrix.Rotation(math.pi/2, 4, "X"))
+            h.data.transform(Matrix.Translation((x, -D/2 + T/2, z))); cut(b, h)
     cut(b, box(-WI/2, DI/2-1, 5, -WI/2+15, D/2+1, H+2))    # USB cable slot, open at the top, back left
     return b
 
-LID_T, LIP = 0.84, 2.5
 def lid():
-    l = box(-W/2, -D/2, 0, W/2, D/2, LID_T)
-    ix, iy = WI/2 - 0.2, DI/2 - 0.2
-    lip = box(-ix, -iy, LID_T-0.1, ix, iy, LID_T+LIP)
-    cut(lip, box(-ix+0.9, -iy+0.9, 0, ix-0.9, iy-0.9, 8))
-    cut(lip, box(-WI/2-1, iy-3, 0, -WI/2+15.3, iy+3, 8))       # this side becomes the USB side once flipped
-    add(l, lip)
-    return cut(l, disc(22, -1, 3))                             # under the tree: saves filament, wires go up
+    l = box(-WI/2+0.1, -DI/2+0.1, 0, WI/2-0.1, DI/2-0.1, LID_T)
+    cut(l, box(-WI/2-1, DI/2-3, -1, -WI/2+15.3, DI/2+1, 4))    # USB corner
+    low = TIERS["tree_1_bottom"]; r, a = radius(low, 3.0 / low[2])
+    spigot = disc(r*(1 - a) - WALL - 0.15, LID_T - 0.1, LID_T + 3.0)   # the bottom tier pushes down over this
+    cut(spigot, disc(r*(1 - a) - WALL - 1.15, 0, 9))
+    add(l, spigot)
+    return cut(l, disc(22, -1, 6))                             # under the tree: saves filament, wires go up
+
+def ribbon():
+    r = box(-3, -15, 0, 3, 15, 0.84)                       # flat on the bed, pegs up
+    for y in (-10, 10):
+        add(r, disc(1.02, 0.7, 2.4, 0, y, 24))
+    return r
 
 parts = {n: tier(n, a) for n, a in TIERS.items()}
 parts.update(tree_4_servo_cap=servo_cap(), tree_5_star=star(), tree_6_star_foot=star_foot(), box_base=base(), box_lid=lid(),
-             ribbon_1=box(-3, -15, 0, 3, 15, 0.84), ribbon_2=box(-3, -15, 0, 3, 15, 0.84))
+             ribbon_1=ribbon(), ribbon_2=ribbon())
 
 report = []
 for name, o in parts.items():
@@ -157,14 +197,16 @@ print("\n".join(report))
 # ---- fit check: every module with its jumper plugs, placed in the box. Any overlap with plastic fails. ----
 front, right, F = -DI/2, WI/2, FLOOR
 MODULES = {   # name: (x0, y0, z0, x1, y1, z1)
-    "oled board":    (-13.65, front+0.05, OLED_LEDGE+0.01, 13.65, front+3.2, OLED_LEDGE+27.8),
-    "oled jumpers":  (-6, front+3.2, 24, 6, front+28, 30.3),
-    "esp32 board":   (-WI/2+0.1, DI/2-52.1, F+0.01, -WI/2+6, DI/2-0.1, F+28.5),
-    "esp32 jumpers": (-WI/2+6, DI/2-49, F+0.01, -WI/2+32, DI/2-6, F+28.5),
+    "oled board":    (-13.65, front+0.05, OLED_LEDGE+0.01, 13.65, front+2.9, OLED_LEDGE+27.8),
+    "oled jumpers":  (-6, front+2.9, 24, 6, front+28, 30.3),
+    "esp32 pcb":     (-WI/2+3.4, DI/2-51.9, F+0.11, -WI/2+4.98, DI/2-0.05, F+28.5),
+    "esp32 parts":   (-WI/2+0.1, DI/2-46, F+5, -WI/2+3.4, DI/2-4, F+24),
+    "esp32 jumpers": (-WI/2+5, DI/2-44, F+0.01, -WI/2+32, DI/2-8, F+28.5),
     "button board":  (right-5.6, 13.2, F+0.01, right-4.01, 31.7, F+15),
     "button switch": (right-4.01, 19.25, F+4.5, right-0.01, 25.25, F+10.5),
     "button jumpers":(right-9, -5, F+1, right-4.1, 13.2, F+14),
-    "buzzer+jumpers":(2, -11, F+0.01, 17, 29, F+11),
+    "buzzer board":  (2.02, 10.7, F+0.01, 17.02, 29.2, F+11),
+    "buzzer jumpers":(4, -11, F+0.01, 15, 10.7, F+11),
 }
 bad = []
 for n, m in MODULES.items():
@@ -172,7 +214,7 @@ for n, m in MODULES.items():
     boolean(probe, b2, "INTERSECT")
     bm = bmesh.new(); bm.from_mesh(probe.data); v = abs(bm.calc_volume()) if bm.faces else 0.0; bm.free()
     if v > 0.5: bad.append(f"{n} hits the box ({v:.0f} mm3)")
-    if m[5] > H - LIP: bad.append(f"{n} hits the lid lip")
+    if m[5] > H - LID_T: bad.append(f"{n} hits the lid")
     bpy.data.objects.remove(probe)
 names_m = list(MODULES)
 for i, a_ in enumerate(names_m):
@@ -190,8 +232,8 @@ def put(name, x=0, y=0, z=0, m=blue):
 put("box_base", m=red)
 for i, sx in enumerate((-24, 24), 1):
     parts[f"ribbon_{i}"].rotation_euler = (math.pi/2, 0, 0); put(f"ribbon_{i}", x=sx, y=-D/2, z=H/2, m=white)
-lz = H + LID_T
-o = parts["box_lid"]; o.rotation_euler = (math.pi, 0, 0); put("box_lid", z=lz, m=red)
+lz = H
+put("box_lid", z=H - LID_T, m=red)
 names = list(TIERS)
 z = lz; put(names[0], z=z)
 for low, up in zip(names, names[1:]):

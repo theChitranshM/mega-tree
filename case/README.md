@@ -1,7 +1,7 @@
 # the box and the tree
 
 A gift box 84 x 82 x 34 mm with three ribbed tree layers on the lid and a star that swings. About 46 g of PLA,
-17 cm tall. No supports, no screws. **never printed yet**: it is checked in the model only.
+17 cm tall. No supports, no screws, no glue, no tape: everything pushes or slots in. **never printed yet**: it is checked in the model only.
 
 ## print it
 
@@ -21,21 +21,21 @@ Every part is also here as its own STL. Print the lid with its big flat face dow
 
 ## put it together
 
-Wire and test everything loose first.
+Wire and test everything loose first. Push straight and gently: the grips are tight by about 0.1 mm.
 
 <img src="../media/inside.png" width="420" alt="render looking down into the box, showing where the board, screen, button and buzzer go. grey blocks are the jumper plugs">
 
 *looking down into the box, screen side at the bottom. blue is a module, grey is its jumper plugs.*
 
-1. **Screen:** slide it down the two front rails, glass toward the window, pins at the top.
-2. **Button:** stand it on its long edge against the right wall, switch toward the hole, pins toward the front. It sits between the strip on the floor and the short stop behind it.
-3. **Board:** stand it on its long edge against the left wall, chips facing the wall, pins pointing in, USB at the back, in the slot.
-4. **Buzzer:** lay it flat on the floor behind the screen. A bit of tape.
-5. **Lid:** pass the three servo jumpers up through the hole and press the lid on, with its notch over the USB slot.
-6. **Tree:** stack the three layers, big to small, wires up the middle. Turn each until the ribs settle.
-7. **Servo:** drop it into the cap from the top until it rests on its ears, plug in the jumpers, set the cap on the top layer.
-8. **Star:** power it on so the servo is moving. Lay the two-arm horn in the pocket under the foot (a dot of glue or tape), press it onto the servo, push the star into the slot.
-9. **Ribbons:** tape one each side of the screen.
+1. **Screen:** slide it down the two front rails, glass toward the window, pins at the top. The bumps hold it flat.
+2. **Button:** push it down into the groove on the right, switch toward the hole, pins toward the front.
+3. **Board:** push its two ends down into the grooves by the left wall, chips facing the wall, pins pointing in, USB at the back, in the slot.
+4. **Buzzer:** push it down flat between the four little posts, pins toward the front.
+5. **Lid:** pass the three servo jumpers up through the hole, then push the lid down inside the walls until it sits on the corner ledges. The notch goes at the USB corner.
+6. **Tree:** push the big layer down over the ring on the lid, then stack the other two, wires up the middle. Turn each until the ribs settle.
+7. **Servo:** push it down into the cap until its ears sit flat, plug in the jumpers, push the cap into the top layer.
+8. **Star:** power it on so the servo is moving. Push the two-arm horn's hub into the pocket under the foot, push the foot onto the servo, push the star into the slot.
+9. **Ribbons:** push their pegs into the holes each side of the screen.
 
 ## if something doesn't fit
 
@@ -52,6 +52,8 @@ python3 case/source/plates.py
 The script re-checks that the modules fit and the parts are watertight.
 
 - **screen rails too tight or loose:** the `14.25` and `12.9` in `base()`.
+- **a grip is too tight or too loose:** the bumps are the small `disc(...)` lines in `base()`, `servo_cap()` and `star_foot()`. A bigger radius grips harder.
+- **board groove:** the `3.35` and `5.0` in `base()`.
 - **picture cut off in the window:** the window line in `base()`.
 - **button doesn't click or is stuck in:** the strip width, `right-4.0`, in `base()`.
 - **servo won't go in the cap:** the pocket in `servo_cap()`.

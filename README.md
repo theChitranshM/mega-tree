@@ -37,7 +37,7 @@ gift 5 of the gifts i'm building for myself. the last one.
 | power | a usb-c cable that carries **data**, then any usb charger or power bank |
 | box and tree | about 46 g of PLA in red, blue and white. [files here](case/) |
 
-no soldering. no breadboard. no libraries.
+no soldering. no breadboard. no libraries. no screws or glue: the case pushes together.
 
 ## what's actually tested
 

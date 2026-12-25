@@ -6,7 +6,7 @@ OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BED = 260   # Creality K2, 0.4 nozzle profile in Creality Print
 RED, BLUE, WHITE = "#C12E1F", "#1F4FBF", "#FFFFFF"
 # part: (centre x, centre y, turned over). The lid prints with its big flat face down.
-PLATES = {"tree_plate_1_red": (RED, {"box_base": (60, 60, 0), "box_lid": (160, 60, 1), "tree_5_star": (50, 140, 0), "tree_6_star_foot": (110, 140, 0)}),
+PLATES = {"tree_plate_1_red": (RED, {"box_base": (60, 60, 0), "box_lid": (160, 60, 0), "tree_5_star": (50, 140, 0), "tree_6_star_foot": (110, 140, 0)}),
           "tree_plate_2_blue": (BLUE, {"tree_1_bottom": (60, 60, 0), "tree_2_middle": (165, 60, 0)}),
           "tree_plate_3_white": (WHITE, {"tree_3_top": (60, 60, 0), "tree_4_servo_cap": (130, 60, 0), "ribbon_1": (120, 130, 0), "ribbon_2": (135, 130, 0)})}
 SET = {"print_sequence": "by layer", "enable_prime_tower": "0", "enable_support": "0", "layer_height": "0.28", "initial_layer_print_height": "0.28",
